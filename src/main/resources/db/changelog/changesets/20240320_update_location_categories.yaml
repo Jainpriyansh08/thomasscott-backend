@@ -1,0 +1,8 @@
+ databaseChangeLog:
+  - changeSet:
+      id: 20240320-2
+      author: system
+      changes:
+        - dropColumn:
+            tableName: locations
+            columnName: categories

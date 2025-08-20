@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240322_add_folder_image_fks
+      author: ginni
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: folders
+            baseColumnNames: upload_session_id
+            constraintName: fk_folders_upload_session
+            referencedTableName: upload_sessions
+            referencedColumnNames: upload_session_id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: folders
+            baseColumnNames: tenant_id
+            constraintName: fk_folders_tenant
+            referencedTableName: tenants
+            referencedColumnNames: tenant_id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: folders
+            baseColumnNames: assigned_to
+            constraintName: fk_folders_user
+            referencedTableName: users
+            referencedColumnNames: user_id
+            onDelete: SET NULL
+            onUpdate: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: images
+            baseColumnNames: folder_id
+            constraintName: fk_images_folder
+            referencedTableName: folders
+            referencedColumnNames: folder_id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: images
+            baseColumnNames: tenant_id
+            constraintName: fk_images_tenant
+            referencedTableName: tenants
+            referencedColumnNames: tenant_id
+            onDelete: CASCADE
+            onUpdate: CASCADE 

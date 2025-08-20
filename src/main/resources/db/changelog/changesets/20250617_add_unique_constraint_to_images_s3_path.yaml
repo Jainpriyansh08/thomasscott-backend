@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20250617-add-unique-constraint-images-s3-path
+      author: ginni
+      changes:
+        - addUniqueConstraint:
+            columnNames: s3_path
+            tableName: images
+            constraintName: unique_s3_path 

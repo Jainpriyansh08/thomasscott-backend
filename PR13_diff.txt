@@ -1,0 +1,62 @@
+[
+  {
+    "sha": "f2a252d1f2d7b09e215c95f65120afde6eca7d28",
+    "filename": "src/main/java/com/thomasscott/catalogue/controllers/FolderController.java",
+    "status": "modified",
+    "additions": 18,
+    "deletions": 1,
+    "changes": 19,
+    "blob_url": "https://github.com/cosx-ai/catalogueai-backend/blob/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott%2Fcatalogue%2Fcontrollers%2FFolderController.java",
+    "raw_url": "https://github.com/cosx-ai/catalogueai-backend/raw/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott%2Fcatalogue%2Fcontrollers%2FFolderController.java",
+    "contents_url": "https://api.github.com/repos/cosx-ai/catalogueai-backend/contents/src%2Fmain%2Fjava%2Fcom%2Fthomasscott%2Fcatalogue%2Fcontrollers%2FFolderController.java?ref=571e3376156fcbade8d8667ef40efe8854f8d1d7",
+    "patch": "@@ -11,6 +11,7 @@\n import org.springframework.web.bind.annotation.RequestBody;\n \n import com.thomasscott.catalogue.core.dtos.request.FolderAssignmentRequest;\n+import com.thomasscott.catalogue.core.dtos/request/FolderEnhancementRequest;\n import com.thomasscott/catalogue.core/dtos/response/PaginatedFolderResponse;\n import com.thomasscott/catalogue.core/dtos/response/PaginatedFolderWithImagesResponse;\n import com.thomasscott/catalogue/core/service/FolderService;\n@@ -51,7 +52,11 @@ public ResponseEntity<PaginatedFolderWithImagesResponse> getFoldersWithImages(\n         return ResponseEntity.ok(imageFolderService.getFoldersWithImages(pageable));\n     }\n \n-\n+    /**\n+     * Assign folders to a user\n+     * @param request - FolderAssignmentRequest\n+     * @return - ResponseEntity<Void>\n+     */\n     @PutMapping(value = \"/assign\", consumes = \"application/json\")   \n     public ResponseEntity<Void> assignFolders(@RequestBody @Valid FolderAssignmentRequest request) {\n         log.info(\"Received request: {}\", request);\n@@ -61,4 +66,16 @@ public ResponseEntity<Void> assignFolders(@RequestBody @Valid FolderAssignmentRe\n         return ResponseEntity.noContent().build(); // Return 204 No Content\n     }\n \n+    /**\n+     * change enhancement status of a folder\n+     * @param request - FolderEnhancementRequest\n+     * @return - ResponseEntity<Void>\n+     */\n+    @PutMapping(value = \"/status\", consumes = \"application/json\")\n+    public ResponseEntity<Void> changeEnhancementStatus(@RequestBody @Valid FolderEnhancementRequest request) {\n+        log.info(\"Received request: {}\", request);\n+        folderService.changeEnhancementStatus(request.folderId(), request.enhancementStatus());\n+        return ResponseEntity.noContent().build();\n+    }\n+\n }"
+  },
+  {
+    "sha": "9b074d52a83e464630df8afc245c969eae138c6d",
+    "filename": "src/main/java/com/thomasscott/catalogue/core/dtos/request/FolderAssignmentRequest.java",
+    "status": "added",
+    "additions": 20,
+    "deletions": 0,
+    "changes": 20,
+    "blob_url": "https://github.com/cosx-ai/catalogueai-backend/blob/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott%2Fcatalogue/core/dtos/request/FolderAssignmentRequest.java",
+    "raw_url": "https://github.com/cosx-ai/catalogueai-backend/raw/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/dtos/request/FolderAssignmentRequest.java",
+    "contents_url": "https://api.github.com/repos/cosx-ai/catalogueai-backend/contents/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/dtos/request/FolderAssignmentRequest.java?ref=571e3376156fcbade8d8667ef40efe8854f8d1d7",
+    "patch": "@@ -0,0 +1,20 @@\n+package com.thomasscott/catalogue.core.dtos.request;\n+\n+import java.util.List;\n+\n+import jakarta.validation.constraints.NotBlank;\n+import jakarta.validation.constraints.NotEmpty;\n+import lombok.AllArgsConstructor;\n+import lombok.Data;\n+import lombok.NoArgsConstructor;\n+\n+@Data\n+@NoArgsConstructor\n+@AllArgsConstructor\n+public class FolderAssignmentRequest {\n+\n+    @NotEmpty(message = \"Folder IDs cannot be empty\")\n+    private List<String> folderIds;\n+    @NotBlank(message = \"User ID cannot be blank\")\n+    private String userId;\n+}\n\\ No newline at end of file"
+  },
+  {
+    "sha": "0fb5f4561c11a482d52f4cde66ade05767a0a28b",
+    "filename": "src/main/java/com/thomasscott/catalogue/core/dtos/request/FolderEnhancementRequest.java",
+    "status": "added",
+    "additions": 7,
+    "deletions": 0,
+    "changes": 7,
+    "blob_url": "https://github.com/cosx-ai/catalogueai-backend/blob/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/dtos/request/FolderEnhancementRequest.java",
+    "raw_url": "https://github.com/cosx-ai/catalogueai-backend/raw/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/dtos/request/FolderEnhancementRequest.java",
+    "contents_url": "https://api.github.com/repos/cosx-ai/catalogueai-backend/contents/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/dtos/request/FolderEnhancementRequest.java?ref=571e3376156fcbade8d8667ef40efe8854f8d1d7",
+    "patch": "@@ -0,0 +1,7 @@\n+package com.thomasscott/catalogue.core.dtos.request;\n+\n+import com.thomasscott/catalogue.core.entities.Folder.EnhancementStatus;\n+\n+import jakarta.validation.constraints.NotBlank;\n+import jakarta.validation.constraints.NotNull;\n+public record FolderEnhancementRequest (@NotBlank(message = \"folderId cannot be null\") String folderId, @NotNull(message = \"enhancementStatus cannot be null\") EnhancementStatus enhancementStatus) {};"
+  },
+  {
+    "sha": "9fdcb51fa3f9a6b43596a671652fabb37f8d8e2f",
+    "filename": "src/main/java/com/thomasscott/catalogue/core/service/FolderService.java",
+    "status": "modified",
+    "additions": 8,
+    "deletions": 1,
+    "changes": 9,
+    "blob_url": "https://github.com/cosx-ai/catalogueai-backend/blob/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/FolderService.java",
+    "raw_url": "https://github.com/cosx-ai/catalogueai-backend/raw/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/FolderService.java",
+    "contents_url": "https://api.github.com/repos/cosx-ai/catalogueai-backend/contents/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/FolderService.java?ref=571e3376156fcbade8d8667ef40efe8854f8d1d7",
+    "patch": "@@ -2,8 +2,8 @@\n \n import com.thomasscott/catalogue/core/dtos/response/PaginatedFolderResponse;\n import com.thomasscott/catalogue/core/entities/Folder;\n+import com.thomasscott/catalogue/core/entities/Folder.EnhancementStatus;\n \n-import org.springframework.data.domain.Page;\n import org.springframework.data.domain.Pageable;\n \n import java.util.List;\n@@ -48,4 +48,11 @@ public interface FolderService {\n      * @param userId the ID of the user to assign the folders to\n      */\n     void assignFoldersToUser(List<String> folderIds, String userId);\n+\n+    /**\n+     * Changes the enhancement status of a folder\n+     * @param folderId the ID of the folder to change the enhancement status of\n+     * @param enhancementStatus the new enhancement status\n+     */\n+    void changeEnhancementStatus(String folderId, EnhancementStatus enhancementStatus);\n } \n\\ No newline at end of file"
+  },
+  {
+    "sha": "05ccb0f5057c42408358497acdbdad57a851ef54",
+    "filename": "src/main/java/com/thomasscott/catalogue/core/service/impl/FolderServiceImpl.java",
+    "status": "modified",
+    "additions": 18,
+    "deletions": 0,
+    "changes": 18,
+    "blob_url": "https://github.com/cosx-ai/catalogueai-backend/blob/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/impl/FolderServiceImpl.java",
+    "raw_url": "https://github.com/cosx-ai/catalogueai-backend/raw/571e3376156fcbade8d8667ef40efe8854f8d1d7/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/impl/FolderServiceImpl.java",
+    "contents_url": "https://api.github.com/repos/cosx-ai/catalogueai-backend/contents/src%2Fmain%2Fjava%2Fcom%2Fthomasscott/catalogue/core/service/impl/FolderServiceImpl.java?ref=571e3376156fcbade8d8667ef40efe8854f8d1d7",
+    "patch": "@@ -3,9 +3,12 @@\n import com.thomasscott/catalogue/core/dtos/response/PaginationMetadata;\n import com.thomasscott/catalogue/core/dtos/response/PaginatedFolderResponse;\n import com.thomasscott/catalogue/core/entities/Folder;\n+import com.thomasscott/catalogue/core/entities/Folder.EnhancementStatus;\n import com.thomasscott/catalogue/core/mappers/FolderMapper;\n import com.thomasscott/catalogue/core/repositories/FolderRepository;\n import com.thomasscott/catalogue/core/service/FolderService;\n+\n+import jakarta.persistence.EntityNotFoundException;\n import lombok.RequiredArgsConstructor;\n import lombok.extern.slf4j.Slf4j;\n import org.springframework.data.domain.Page;\n@@ -91,4 +94,19 @@ public void assignFoldersToUser(List<String> folderIds, String userId) {\n         folders.forEach(folder -> folder.setAssignedTo(userId));\n         folderRepository.saveAll(folders);\n     }\n+\n+    /**\n+     * Changes the enhancement status of a folder\n+     * @param folderId the ID of the folder to change the enhancement status of\n+     * @param enhancementStatus the new enhancement status\n+     */\n+    @Override\n+    @Transactional\n+    public void changeEnhancementStatus(String folderId, EnhancementStatus enhancementStatus) {\n+        Folder folder = folderRepository.findById(folderId)\n+                .orElseThrow(() -> new EntityNotFoundException(\"Folder not found\"));\n+        folder.setEnhancementStatus(enhancementStatus);\n+        folderRepository.save(folder);\n+    }\n+        \n } \n\\ No newline at end of file"
+  }
+]

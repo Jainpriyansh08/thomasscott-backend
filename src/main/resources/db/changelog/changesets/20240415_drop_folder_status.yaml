@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240415_drop_folder_status
+      author: ginni
+      changes:
+        - dropColumn:
+            tableName: folders
+            columnName: status 

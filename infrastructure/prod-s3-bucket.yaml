@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Production S3 bucket infrastructure for Catalogue AI
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - prod
+    Description: Environment name
+  RetentionDays:
+    Type: Number
+    Default: 90
+    Description: Number of days to retain deleted objects
+
+Resources:
+  # S3 Bucket
+  CatalogueAIProdBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub catalogue-ai-${Environment}-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldVersions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: !Ref RetentionDays
+          - Id: DeleteIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: ['PUT', 'GET', 'POST', 'DELETE']
+            AllowedOrigins: 
+              - http://localhost:3000
+              - http://localhost
+            MaxAge: 3000
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LoggingConfiguration:
+        DestinationBucketName: !Ref CatalogueAIProdLoggingBucket
+        LogFilePrefix: access-logs/
+
+  # Logging Bucket
+  CatalogueAIProdLoggingBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub catalogue-ai-${Environment}-logs-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldLogs
+            Status: Enabled
+            ExpirationInDays: 365
+
+  # Bucket Policy
+  CatalogueAIProdBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CatalogueAIProdBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS:
+                - !GetAtt CatalogueAIProdRole.Arn
+            Action:
+              - s3:PutObject
+              - s3:GetObject
+              - s3:ListBucket
+              - s3:DeleteObject
+            Resource:
+              - !Sub arn:aws:s3:::${CatalogueAIProdBucket}
+              - !Sub arn:aws:s3:::${CatalogueAIProdBucket}/*
+
+  # IAM Role
+  CatalogueAIProdRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub CatalogueAIProdRole-${Environment}
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CatalogueAIProdS3Policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:ListBucket
+                  - s3:DeleteObject
+                Resource:
+                  - !Sub arn:aws:s3:::${CatalogueAIProdBucket}
+                  - !Sub arn:aws:s3:::${CatalogueAIProdBucket}/*
+
+  # Instance Profile
+  CatalogueAIProdInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub CatalogueAIProdInstanceProfile-${Environment}
+      Roles:
+        - !Ref CatalogueAIProdRole
+
+Outputs:
+  BucketName:
+    Description: Name of the production S3 bucket
+    Value: !Ref CatalogueAIProdBucket
+  LoggingBucketName:
+    Description: Name of the logging bucket
+    Value: !Ref CatalogueAIProdLoggingBucket
+  RoleArn:
+    Description: ARN of the IAM role
+    Value: !GetAtt CatalogueAIProdRole.Arn
+  InstanceProfileArn:
+    Description: ARN of the instance profile
+    Value: !GetAtt CatalogueAIProdInstanceProfile.Arn 

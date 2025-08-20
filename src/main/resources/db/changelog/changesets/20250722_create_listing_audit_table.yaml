@@ -1,0 +1,99 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240620-01-create-listing-audit-table
+      author: gurleen
+      changes:
+        - createTable:
+            tableName: listing_audit
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: listing_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: old_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: new_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: assigned_to_user_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: assigned_by_user_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+        - addForeignKeyConstraint:
+            baseTableName: listing_audit
+            baseColumnNames: listing_id
+            referencedTableName: listings
+            referencedColumnNames: listing_id
+            constraintName: fk_listing_audit_listing
+        - addForeignKeyConstraint:
+            baseTableName: listing_audit
+            baseColumnNames: assigned_to_user_id
+            referencedTableName: users
+            referencedColumnNames: user_id
+            constraintName: fk_listing_audit_assigned_to_user
+        - addForeignKeyConstraint:
+            baseTableName: listing_audit
+            baseColumnNames: assigned_by_user_id
+            referencedTableName: users
+            referencedColumnNames: user_id
+            constraintName: fk_listing_audit_assigned_by_user
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              ALTER TABLE listing_audit
+              ADD CONSTRAINT chk_listing_audit_status
+              CHECK (new_status IN ('CREATED', 'ASSIGNED', 'IN_PROGRESS', 'LISTING_COMPLETE'));
+  - changeSet:
+      id: 20240620-02-add-listing-audit-indexes
+      author: gurleen
+      changes:
+        - createIndex:
+            tableName: listing_audit
+            indexName: idx_listing_audit_listing_user_status
+            columns:
+              - column:
+                  name: listing_id
+              - column:
+                  name: assigned_to_user_id
+              - column:
+                  name: new_status
+              - column:
+                  name: changed_at
+        - createIndex:
+            tableName: listing_audit
+            indexName: idx_listing_audit_status
+            columns:
+              - column:
+                  name: new_status
+        - createIndex:
+            tableName: listing_audit
+            indexName: idx_listing_audit_user
+            columns:
+              - column:
+                  name: assigned_to_user_id 

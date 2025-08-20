@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240528-add-selected-for-listing-to-images
+      author: gurleen
+      changes:
+        - addColumn:
+            tableName: images
+            columns:
+              - column:
+                  name: selected_for_listing
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false 

@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240322_update_upload_session_columns
+      author: ginni
+      changes:
+        - dropColumn:
+            tableName: upload_sessions
+            columnName: metadata
+        - addColumn:
+            tableName: upload_sessions
+            columns:
+              - column:
+                  name: article
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: brand
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: gender
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: true 

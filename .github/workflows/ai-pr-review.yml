@@ -1,0 +1,76 @@
+name: AI PR Review
+
+on:
+  pull_request:
+    types:
+      - opened
+  issue_comment:
+    types: [created]
+
+jobs:
+  check-comment:
+    if: github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+      pr_url: ${{ steps.check.outputs.pr_url }}
+      branch: ${{ steps.check.outputs.branch }}
+    steps:
+      - name: Check PR comment
+        id: check
+        run: |
+          if [[ "${{ github.event.issue.pull_request }}" != "" ]] && [[ "${{ github.event.comment.body }}" == "/review" ]]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            echo "pr_url=${{ github.event.issue.pull_request.html_url }}" >> $GITHUB_OUTPUT
+            # We'll need to fetch PR details to get the branch
+            PR_DATA=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                     "${{ github.event.issue.pull_request.url }}")
+            BRANCH=$(echo "$PR_DATA" | jq -r .head.ref)
+            echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+          fi
+
+  agent-review:
+    needs: [check-comment]
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' && needs.check-comment.outputs.should_run == 'true')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run AI PR reviewer
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_PERSONAL_ACCESS_TOKEN: ${{ secrets.CODE_REVIEWER_GITHUB_TOKEN }}
+          VECTOR_STORE_ID : ${{ secrets.VECTOR_STORE_ID }}
+        run: |
+          if [[ "${{ github.event_name }}" == "issue_comment" ]]; then
+            PR_URL="${{ needs.check-comment.outputs.pr_url }}"
+            BRANCH="${{ needs.check-comment.outputs.branch }}"
+          else
+            PR_URL="${{ github.event.pull_request.html_url }}"
+            BRANCH="${{ github.event.pull_request.head.ref }}"
+          fi
+
+          python scripts/agent_reviewer.py \
+            --pr-url "$PR_URL" \
+            --branch "$BRANCH"

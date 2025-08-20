@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240322_add_tenant_fk_to_upload_session
+      author: ginni
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: upload_sessions
+            baseColumnNames: tenant_id
+            constraintName: fk_upload_sessions_tenant
+            referencedTableName: tenants
+            referencedColumnNames: tenant_id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: upload_sessions
+            baseColumnNames: user_id
+            constraintName: fk_upload_sessions_user
+            referencedTableName: users
+            referencedColumnNames: user_id
+            onDelete: CASCADE
+            onUpdate: CASCADE 

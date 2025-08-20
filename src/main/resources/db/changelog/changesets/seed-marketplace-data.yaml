@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: seed-marketplace-data-1
+      author: gurleen
+      changes:
+        - insert:
+            tableName: marketplaces
+            columns:
+              - column:
+                  name: name
+                  value: "Amazon"
+              - column:
+                  name: tenant_id
+                  valueNumeric: 1
+
+        - insert:
+            tableName: marketplaces
+            columns:
+              - column:
+                  name: name
+                  value: "Myntra"
+              - column:
+                  name: tenant_id
+                  valueNumeric: 1
+
+        - insert:
+            tableName: marketplaces
+            columns:
+              - column:
+                  name: name
+                  value: "Ajio"
+              - column:
+                  name: tenant_id
+                  valueNumeric: 1 

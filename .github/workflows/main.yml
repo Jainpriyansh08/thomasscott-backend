@@ -1,0 +1,20 @@
+name: Notify Google Chat on PR Open
+
+on:
+  pull_request:
+    types: [opened]
+
+jobs:
+  notify-chat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send message to Google Chat
+        uses: fjogeleit/http-request-action@v1
+        with:
+          url: ${{ secrets.GOOGLE_CHAT_WEBHOOK }}
+          method: 'POST'
+          contentType: 'application/json'
+          data: |
+            {
+              "text": "📢 *New PR Created!*\n\n👥 *Org*: Catalogue AI\n📁 *Domain*: Backend\n🔗 *PR*: ${{ github.event.pull_request.html_url }}\n📝 *Description*: ${{ github.event.pull_request.title }}\n👩‍💻 *Dev*: @${{ github.actor }}"
+            }

@@ -1,0 +1,280 @@
+databaseChangeLog:
+  - changeSet:
+      id: seed-rbac-data-1
+      author: your-name
+      changes:
+        - insert:
+            tableName: tenants
+            columns:
+              - column:
+                  name: tenant_id
+                  valueNumeric: 1
+              - column:
+                  name: name
+                  value: "Thomas Scott"
+  - changeSet:
+      id: seed-rbac-data-2
+      author: system
+      changes:
+        # Insert Resources
+        - insert:
+            tableName: resource
+            columns:
+              - column:
+                  name: id
+                  value: 1
+              - column:
+                  name: name
+                  value: "CANVAS"
+              - column:
+                  name: description
+                  value: "Canvas resource for design operations"
+        - insert:
+            tableName: resource
+            columns:
+              - column:
+                  name: id
+                  value: 2
+              - column:
+                  name: name
+                  value: "FOLDER"
+              - column:
+                  name: description
+                  value: "Folder resource for file management"
+        - insert:
+            tableName: resource
+            columns:
+              - column:
+                  name: id
+                  value: 3
+              - column:
+                  name: name
+                  value: "MARKETPLACE"
+              - column:
+                  name: description
+                  value: "Marketplace resource for listing management"
+        # Insert Actions
+        - insert:
+            tableName: action
+            columns:
+              - column:
+                  name: id
+                  value: 1
+              - column:
+                  name: name
+                  value: "VIEW"
+              - column:
+                  name: description
+                  value: "View operation"
+        - insert:
+            tableName: action
+            columns:
+              - column:
+                  name: id
+                  value: 2
+              - column:
+                  name: name
+                  value: "EDIT"
+              - column:
+                  name: description
+                  value: "Edit operation"
+        - insert:
+            tableName: action
+            columns:
+              - column:
+                  name: id
+                  value: 3
+              - column:
+                  name: name
+                  value: "UPLOAD"
+              - column:
+                  name: description
+                  value: "Upload operation"
+        - insert:
+            tableName: action
+            columns:
+              - column:
+                  name: id
+                  value: 4
+              - column:
+                  name: name
+                  value: "LIST"
+              - column:
+                  name: description
+                  value: "List operation"
+        # Insert Permissions
+        - insert:
+            tableName: permission
+            columns:
+              - column:
+                  name: id
+                  value: 1
+              - column:
+                  name: resource_id
+                  value: 1
+              - column:
+                  name: action_id
+                  value: 1
+              - column:
+                  name: permission_name
+                  value: "CANVAS:VIEW"
+        - insert:
+            tableName: permission
+            columns:
+              - column:
+                  name: id
+                  value: 2
+              - column:
+                  name: resource_id
+                  value: 1
+              - column:
+                  name: action_id
+                  value: 2
+              - column:
+                  name: permission_name
+                  value: "CANVAS:EDIT"
+        - insert:
+            tableName: permission
+            columns:
+              - column:
+                  name: id
+                  value: 3
+              - column:
+                  name: resource_id
+                  value: 2
+              - column:
+                  name: action_id
+                  value: 3
+              - column:
+                  name: permission_name
+                  value: "FOLDER:UPLOAD"
+        - insert:
+            tableName: permission
+            columns:
+              - column:
+                  name: id
+                  value: 4
+              - column:
+                  name: resource_id
+                  value: 3
+              - column:
+                  name: action_id
+                  value: 4
+              - column:
+                  name: permission_name
+                  value: "MARKETPLACE:LIST"
+        # Insert Roles
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  value: 1
+              - column:
+                  name: name
+                  value: "ROLE_ADMIN"
+              - column:
+                  name: description
+                  value: "Administrator role with all permissions"
+              - column:
+                  name: tenant_id
+                  value: 1
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  value: 2
+              - column:
+                  name: name
+                  value: "ROLE_CREATOR"
+              - column:
+                  name: description
+                  value: "Creator role with canvas permissions"
+              - column:
+                  name: tenant_id
+                  value: 1
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  value: 3
+              - column:
+                  name: name
+                  value: "ROLE_LISTER"
+              - column:
+                  name: description
+                  value: "Lister role with marketplace list permission"
+              - column:
+                  name: tenant_id
+                  value: 1
+        # Assign Permissions to Roles
+        # Admin - All permissions
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 1
+              - column:
+                  name: permission_id
+                  value: 1
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 1
+              - column:
+                  name: permission_id
+                  value: 2
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 1
+              - column:
+                  name: permission_id
+                  value: 3
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 1
+              - column:
+                  name: permission_id
+                  value: 4
+
+        # Creator - Canvas View and Edit permissions
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 2
+              - column:
+                  name: permission_id
+                  value: 1
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 2
+              - column:
+                  name: permission_id
+                  value: 2
+
+        # Lister - Marketplace List permission
+        - insert:
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  value: 3
+              - column:
+                  name: permission_id
+                  value: 4

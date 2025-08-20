@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20250717-01-drop-unique-s3-key
+      author: gurleen
+      changes:
+        - dropUniqueConstraint:
+            constraintName: upload_sessions_s3_key_key
+            tableName: upload_sessions
+
+  - changeSet:
+      id: 20250717-02-add-partial-unique-s3-key
+      author: gurleen
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: |
+              CREATE UNIQUE INDEX upload_sessions_s3_key_key
+              ON upload_sessions (s3_key)
+              WHERE status != 'FAILED'; 

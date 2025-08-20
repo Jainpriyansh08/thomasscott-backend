@@ -1,0 +1,20 @@
+spring:
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        enable_lazy_load_no_trans: true
+        current_session_context_class: thread
+    hibernate:
+      ddl-auto: validate
+
+# Configuration for local development
+weshop:
+  api:
+    url: localhost:3000  # Placeholder for local development
+
+jwt:
+  secret: mySecretKey1234567890123456789012345678901234567890  # 48 chars for local development
+  expiration: 86400000  # 24 hours
+
+# ... rest of your existing configuration ... 

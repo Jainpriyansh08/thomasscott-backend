@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20250523-create-canvas-job-images
+      author: gurleen
+      changes:
+        - createTable:
+            tableName: canvas_job_images
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: job_id
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_id
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: folder_id
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: image_url
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: execution_id
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: status
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tenant_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: canvas_job_images
+            baseColumnNames: job_id
+            constraintName: fk_canvas_job_images_job
+            referencedTableName: canvas_jobs
+            referencedColumnNames: job_id
+
+        - addForeignKeyConstraint:
+            baseTableName: canvas_job_images
+            baseColumnNames: image_id
+            constraintName: fk_canvas_job_images_image
+            referencedTableName: images
+            referencedColumnNames: image_id
+
+        - addForeignKeyConstraint:
+            baseTableName: canvas_job_images
+            baseColumnNames: folder_id
+            constraintName: fk_canvas_job_images_folder
+            referencedTableName: folders
+            referencedColumnNames: folder_id

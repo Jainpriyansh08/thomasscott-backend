@@ -1,0 +1,14 @@
+databaseChangeLog:
+- changeSet:
+    id: 20250520_make_columns_nullable
+    author: ginni
+    changes:
+      - dropNotNullConstraint:
+          tableName: canvas_jobs
+          columnName: theme_id
+      - dropNotNullConstraint:
+          tableName: canvas_jobs
+          columnName: location_id
+      - dropNotNullConstraint:
+          tableName: canvas_jobs
+          columnName: fashion_model_id

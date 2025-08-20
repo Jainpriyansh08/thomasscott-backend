@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240322_add_upload_session_s3_key
+      author: ginni
+      changes:
+        - addColumn:
+            tableName: upload_sessions
+            columns:
+              - column:
+                  name: file_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: s3_key
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+        - sql:
+            sql: UPDATE upload_sessions SET s3_key = CONCAT('tenants/', tenant_id, '/uploads/', user_id, '_', REGEXP_REPLACE(file_name, '\.zip$', ''), '.zip')
+            dbms: postgresql 

@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240415_drop_folder_upload_date
+      author: ginni
+      changes:
+        - dropColumn:
+            tableName: folders
+            columnName: upload_date 

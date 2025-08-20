@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240320-1
+      author: system
+      changes:
+        - createTable:
+            tableName: location_tags
+            columns:
+              - column:
+                  name: location_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_location_tags_location
+                    references: locations(location_id)
+                    onDelete: CASCADE
+              - column:
+                  name: tag_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+            remarks: Table to store tags for locations
+
+        - createTable:
+            tableName: fashion_model_tags
+            columns:
+              - column:
+                  name: fashion_model_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_fashion_model_tags_model
+                    references: fashion_models(fashion_model_id)
+                    onDelete: CASCADE
+              - column:
+                  name: tag_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+            remarks: Table to store tags for fashion models
+
+        - addPrimaryKey:
+            tableName: location_tags
+            columnNames: location_id, tag_name
+            constraintName: pk_location_tags
+
+        - addPrimaryKey:
+            tableName: fashion_model_tags
+            columnNames: fashion_model_id, tag_name
+            constraintName: pk_fashion_model_tags
+
+        - createIndex:
+            tableName: location_tags
+            indexName: idx_location_tags_tag_name
+            columns:
+              - column:
+                  name: tag_name
+                  type: varchar(255)
+
+        - createIndex:
+            tableName: fashion_model_tags
+            indexName: idx_fashion_model_tags_tag_name
+            columns:
+              - column:
+                  name: tag_name
+                  type: varchar(255) 

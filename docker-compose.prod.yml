@@ -1,0 +1,63 @@
+version: "3.8"
+
+services:
+  ##################################################################
+  # Spring Boot API – built locally
+  ##################################################################
+  app:
+    build:
+      context: .               # directory with your Dockerfile
+      dockerfile: Dockerfile   # optional if your file is named Dockerfile
+      # Optional: pass build args (e.g., Git SHA for reproducibility)
+      args:
+        - GIT_COMMIT=${GIT_COMMIT:-unknown}
+      
+    extra_hosts:
+      - "169.254.169.254:169.254.169.254"
+
+    container_name: catalogue_app
+    restart: unless-stopped
+
+    # Runtime resource controls (work in plain Compose)
+    mem_limit: 1g
+    mem_reservation: 512m
+    cpus: "1.0"
+
+    ports:
+      - "8080:8080"
+
+    env_file: .env             # DB_USER, DB_PASSWORD, AWS_*
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${RDS_HOST}:${RDS_PORT}/${RDS_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_LIQUIBASE_ENABLED: "true"
+      VIRTUAL_HOST: api.catalogue.tsiltech.com
+      VIRTUAL_PORT: 8080
+      LETSENCRYPT_HOST: api.catalogue.tsiltech.com
+      LETSENCRYPT_EMAIL: shivam@cosx.ai
+
+    volumes:
+      - /var/log/catalogue:/var/log/catalogue
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/catalogue/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks: [catalogue-net]
+
+networks:
+  catalogue-net:
+    external: true
+    name: catalogue-net

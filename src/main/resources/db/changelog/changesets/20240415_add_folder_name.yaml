@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240415_add_folder_name
+      author: ginni
+      changes:
+        - addColumn:
+            tableName: folders
+            columns:
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false 

@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240417_make_theme_id_nullable
+      author: ginni
+      changes:
+        - modifyDataType:
+            tableName: canvas_jobs
+            columnName: theme_id
+            newDataType: VARCHAR(50)
+            constraints:
+              nullable: true
+              foreignKey:
+                name: fk_canvas_jobs_theme
+                referencedTableName: themes
+                referencedColumnNames: theme_id
+        - modifyDataType:
+            tableName: canvas_jobs
+            columnName: location_id
+            newDataType: VARCHAR(50)
+            constraints:
+              nullable: true
+              foreignKey:
+                name: fk_canvas_jobs_location
+                referencedTableName: locations
+                referencedColumnNames: location_id
+        - modifyDataType:
+            tableName: canvas_jobs
+            columnName: fashion_model_id
+            newDataType: VARCHAR(50)
+            constraints:
+              nullable: true
+              foreignKey:
+                name: fk_canvas_jobs_fashion_model
+                referencedTableName: fashion_models
+                referencedColumnNames: fashion_model_id 

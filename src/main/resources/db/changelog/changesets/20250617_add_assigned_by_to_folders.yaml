@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20250617-add-assigned-by-to-folders
+      author: ginni
+      changes:
+        - addColumn:
+            tableName: folders
+            columns:
+              - column:
+                  name: assigned_by
+                  type: varchar(255)
+                  remarks: User who assigned the folder 

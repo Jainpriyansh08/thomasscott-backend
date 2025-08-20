@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: make-listing-link-nullable
+      author: gurleen
+      changes:
+        - dropNotNullConstraint:
+            tableName: listings
+            columnName: listing_link 

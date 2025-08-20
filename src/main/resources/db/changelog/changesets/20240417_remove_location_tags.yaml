@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240417_remove_location_tags
+      author: ginni
+      changes:
+        - dropColumn:
+            tableName: locations
+            columnName: tags 

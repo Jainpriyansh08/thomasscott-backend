@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20250607-add-canvas-job-image-id-to-images
+      author: ginni
+      changes:
+        - addColumn:
+            tableName: images
+            columns:
+              - column:
+                  name: canvas_job_image_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true 

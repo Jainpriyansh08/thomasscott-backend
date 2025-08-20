@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20240416_add_folder_image_count
+      author: ginni
+      changes:
+        - addColumn:
+            tableName: folders
+            columns:
+              - column:
+                  name: image_count
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false 

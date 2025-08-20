@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Infrastructure for Catalogue AI with S3 and IAM for tenant separation
+
+Parameters:
+  BucketNamePrefix:
+    Type: String
+    Default: catalogue-ai-bucket
+    Description: Prefix for the S3 bucket name (must be unique)
+  FrontendDomain:
+    Type: String
+    Default: http://localhost:3004
+    Description: Frontend domain for CORS (e.g., http://localhost:3000 for dev, https://yourdomain.com for prod)
+
+Resources:
+  # S3 Bucket
+  CatalogueAIBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${BucketNamePrefix}-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: ['PUT', 'GET']
+            AllowedOrigins: [!Ref FrontendDomain]
+            MaxAge: 3000
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  CatalogueAIBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CatalogueAIBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS:
+                - !GetAtt CatalogueAIRole.Arn
+                - arn:aws:iam::536697235170:user/LocalDevUser  # Add your user
+            Action:
+              - s3:PutObject
+              - s3:GetObject
+            Resource: !Sub arn:aws:s3:::${CatalogueAIBucket}/tenants/*
+#          - Effect: Deny
+#            Principal: '*'
+#            Action: s3:*
+#            Resource: !Sub arn:aws:s3:::${CatalogueAIBucket}/*
+#            Condition:
+#              StringNotEquals:
+#                aws:PrincipalArn:
+#                  - !GetAtt CatalogueAIRole.Arn
+#                  - arn:aws:iam::536697235170:user/LocalDevUser
+
+  # IAM Role
+  CatalogueAIRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CatalogueAIRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CatalogueAIS3Policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                Resource: !Sub arn:aws:s3:::${CatalogueAIBucket}/tenants/*
+
+  # Instance Profile
+  CatalogueAIInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: CatalogueAIInstanceProfile
+      Roles:
+        - !Ref CatalogueAIRole
+
+Outputs:
+  BucketName:
+    Description: Name of the S3 bucket
+    Value: !Ref CatalogueAIBucket
+  RoleArn:
+    Description: ARN of the IAM role
+    Value: !GetAtt CatalogueAIRole.Arn
+  InstanceProfileArn:
+    Description: ARN of the instance profile
+    Value: !GetAtt CatalogueAIInstanceProfile.Arn
